@@ -1,0 +1,2060 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2463a6">
+<meta name="description" content="Vision Kids Learning: interactive PP1 and PP2 learning.">
+<title>Vision Kids Learning</title>
+<link rel="manifest" href="manifest.json">
+
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+
+body {
+  font-family:"Trebuchet MS",Arial,sans-serif;
+  background:#f3f6ff;
+  color:#26304a;
+  min-height:100vh;
+}
+
+button,input,select { font:inherit; }
+button { cursor:pointer; border:0; }
+
+header {
+  background:#2463a6;
+  color:white;
+  padding:18px 12px;
+  text-align:center;
+}
+header h1 { font-size:23px; }
+header p { font-size:13px; margin-top:5px; }
+
+.topbar {
+  background:white;
+  padding:10px;
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:7px;
+  box-shadow:0 2px 5px #00000010;
+}
+.topbar button {
+  background:#e5efff;
+  color:#2463a6;
+  padding:9px 12px;
+  border-radius:20px;
+  font-weight:bold;
+  font-size:13px;
+}
+
+main { max-width:850px; margin:auto; padding:14px; }
+.screen { display:none; animation:appear .25s ease; }
+.screen.active { display:block; }
+
+@keyframes appear {
+  from {opacity:0;transform:translateY(7px);}
+  to {opacity:1;transform:translateY(0);}
+}
+
+.card {
+  background:white;
+  padding:17px;
+  border-radius:16px;
+  margin:12px 0;
+  box-shadow:0 3px 12px #0000000c;
+}
+h2 { color:#2463a6; margin-bottom:12px; }
+h3 { margin:10px 0; }
+p { line-height:1.6; }
+
+.main-button,.secondary-button {
+  padding:12px 16px;
+  border-radius:12px;
+  font-weight:bold;
+  margin:5px;
+}
+.main-button { background:#2463a6; color:white; }
+.secondary-button { background:#e5efff; color:#2463a6; }
+
+button:disabled { opacity:.5; cursor:not-allowed; }
+
+.teacher-box {
+  background:#eaf3ff;
+  border-radius:18px;
+  padding:15px;
+  text-align:center;
+  margin:14px 0;
+}
+.teacher-face {
+  display:inline-block;
+  font-size:76px;
+  animation:floatTeacher 2s infinite ease-in-out;
+}
+@keyframes floatTeacher {
+  0%,100% {transform:translateY(0);}
+  50% {transform:translateY(-8px);}
+}
+.teacher-message {
+  color:#2463a6;
+  font-weight:bold;
+  margin:8px 0;
+}
+
+.area-grid,.game-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+  margin-top:14px;
+}
+.area-button {
+  background:white;
+  border:2px solid #e2eaff;
+  color:#26304a;
+  border-radius:15px;
+  min-height:112px;
+  padding:12px 6px;
+  font-weight:bold;
+}
+.area-button span {
+  display:block;
+  font-size:34px;
+  margin-bottom:7px;
+}
+.area-button:active,.main-button:active,.secondary-button:active {
+  transform:scale(.97);
+}
+
+input,select {
+  width:100%;
+  padding:12px;
+  border:1px solid #ccd6e8;
+  border-radius:10px;
+  margin:7px 0;
+  background:white;
+}
+
+.lesson-content {
+  font-size:17px;
+  line-height:1.8;
+  margin:15px 0;
+}
+.lesson-picture {
+  font-size:65px;
+  text-align:center;
+  padding:15px;
+}
+.activity-option {
+  display:block;
+  width:100%;
+  background:#edf3ff;
+  padding:14px;
+  border-radius:12px;
+  margin:8px 0;
+  font-weight:bold;
+  text-align:left;
+  color:#26304a;
+}
+.activity-option:active { background:#d5e5ff; }
+
+.progress-track {
+  background:#e5e9f2;
+  height:15px;
+  border-radius:20px;
+  overflow:hidden;
+  margin:10px 0;
+}
+.progress-fill {
+  background:#28a56a;
+  height:100%;
+  width:0%;
+  transition:width .3s;
+}
+
+.small-note { color:#68758c; font-size:13px; }
+.center { text-align:center; }
+.hidden { display:none !important; }
+
+footer {
+  text-align:center;
+  padding:20px;
+  color:#68758c;
+  font-size:12px;
+}
+
+#feedbackMessage {
+  min-height:30px;
+  text-align:center;
+  font-weight:bold;
+  margin:10px;
+}
+
+#drawingCanvas {
+  width:100%;
+  height:280px;
+  border:2px solid #ccd6e8;
+  border-radius:12px;
+  background:white;
+  touch-action:none;
+}
+
+@media(max-width:400px) {
+  .area-button { font-size:13px; }
+  header h1 { font-size:20px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌟 VISION KIDS LEARNING</h1>
+  <p>Discover • Play • Learn • Grow</p>
+</header>
+
+<nav class="topbar">
+  <button onclick="showScreen('home')">🏠 Home</button>
+  <button onclick="showScreen('routine')">⏰ Routine</button>
+  <button onclick="showScreen('classroom')">📚 Classroom</button>
+  <button onclick="showScreen('progress')">⭐ Progress</button>
+  <button onclick="showScreen('parent')">👨‍👩‍👧 Parent</button>
+  <select id="languageSelector" onchange="setLanguage(this.value)" style="width:auto;margin:0">
+    <option value="en">English</option>
+    <option value="sw">Kiswahili</option>
+  </select>
+</nav>
+
+<main>
+
+<section id="home" class="screen active">
+  <div class="card center">
+    <h2>Welcome to Vision Kids Learning!</h2>
+    <div class="teacher-box">
+      <div class="teacher-face">👩‍🏫</div>
+      <p id="homeTeacherMessage" class="teacher-message">
+        Hello little learner! Are you ready to learn?
+      </p>
+      <button class="main-button" onclick="speak('Hello little learner! Welcome to Vision Kids Learning.')">
+        🔊 Talk to me
+      </button>
+    </div>
+
+    <h3>Choose your learning level</h3>
+    <button class="main-button" onclick="selectClass('PP1')">PP1</button>
+    <button class="main-button" onclick="selectClass('PP2')">PP2</button>
+
+    <p id="learnerWelcome">Choose your class to begin.</p>
+    <div id="profileSummary" class="small-note"></div>
+  </div>
+
+  <div class="card">
+    <h3>🌈 Learning is fun!</h3>
+    <p>Learn languages, numbers, nature, creativity and Christian values through lessons, games and activities.</p>
+  </div>
+</section>
+
+<section id="routine" class="screen">
+  <div class="card center">
+    <h2>⏰ Daily Learning Routine</h2>
+    <p>Enjoy your 30-minute learning session.</p>
+    <div id="routineClock" style="font-size:42px;margin:20px">30:00</div>
+    <button class="main-button" onclick="startRoutine()">▶ Start</button>
+    <button class="secondary-button" onclick="pauseRoutine()">⏸ Pause</button>
+    <button class="secondary-button" onclick="resetRoutine()">↻ Reset</button>
+    <p id="routineMessage" class="small-note">Ready when you are!</p>
+  </div>
+</section>
+
+<section id="classroom" class="screen">
+  <div class="card">
+    <h2>📚 Our Classroom</h2>
+    <p id="classroomWelcome">Choose a learning area to begin.</p>
+
+    <div class="teacher-box">
+      <div class="teacher-face">👩‍🏫</div>
+      <p id="classTeacherMessage" class="teacher-message">
+        I am your teacher. Let's learn together!
+      </p>
+      <button class="secondary-button" onclick="teacherTalk()">🔊 Teacher speaks</button>
+    </div>
+
+    <div class="area-grid">
+      <button class="area-button" onclick="openArea('language')">
+        <span>📖</span>Language Activities
+      </button>
+      <button class="area-button" onclick="openArea('math')">
+        <span>🔢</span>Mathematical Activities
+      </button>
+      <button class="area-button" onclick="openArea('environment')">
+        <span>🌳</span>Environmental Activities
+      </button>
+      <button class="area-button" onclick="openArea('creative')">
+        <span>🎨</span>Creative Activities
+      </button>
+      <button class="area-button" onclick="openArea('cre')">
+        <span>✝️</span>CRE
+      </button>
+    </div>
+
+    <div id="curriculumPanel"></div>
+  </div>
+</section>
+
+<section id="lesson" class="screen">
+  <div class="card">
+    <h2 id="lessonTitle">Today's Lesson</h2>
+    <div class="teacher-box">
+      <div class="teacher-face">👩‍🏫</div>
+      <p id="lessonTeacherMessage" class="teacher-message">
+        Welcome to today's lesson!
+      </p>
+      <button class="secondary-button" onclick="readLesson()">🔊 Listen to lesson</button>
+    </div>
+    <div id="weekLessonContent" class="lesson-content">
+      Your lesson will appear here.
+    </div>
+    <button class="main-button" onclick="openGamesMenu()">🎮 Games</button>
+    <button class="secondary-button" onclick="showAssignment()">📝 Assignment</button>
+    <button class="secondary-button" onclick="startAssessment()">⭐ Assessment</button>
+    <button class="secondary-button" onclick="showScreen('classroom')">⬅ Classroom</button>
+  </div>
+</section>
+
+<section id="game" class="screen">
+  <div class="card">
+    <h2>🎮 Vision Kids Games</h2>
+    <div id="gameContent">Choose a learning game.</div>
+    <div id="feedbackMessage"></div>
+  </div>
+</section>
+
+<section id="results" class="screen">
+  <div class="card center">
+    <h2>🏆 Your Results</h2>
+    <div id="resultsContent">Well done! Keep learning.</div>
+    <button class="main-button" onclick="showScreen('classroom')">Back to Classroom</button>
+  </div>
+</section>
+
+<section id="progress" class="screen">
+  <div class="card">
+    <h2>⭐ My Learning Progress</h2>
+    <p id="progressLearner">Learner</p>
+    <p>Stars earned: <strong id="starCount">0</strong> ⭐</p>
+    <p>Activities completed: <strong id="activityCount">0</strong></p>
+    <p>Completed weeks: <strong id="completedWeekCount">0</strong> / 36</p>
+    <div class="progress-track">
+      <div class="progress-fill" id="overallProgress"></div>
+    </div>
+    <p id="progressMessage">Keep going, little star!</p>
+    <div id="weeklyProgressList"></div>
+  </div>
+</section>
+
+<section id="parent" class="screen">
+  <div class="card">
+    <h2>👨‍👩‍👧 Parent Dashboard</h2>
+    <div id="parentReportPanel">
+      <p>Your child's learning report will appear here.</p>
+    </div>
+    <button class="main-button" onclick="printParentReport()">🖨 Print Report</button>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  VISION KIDS LEARNING © 2026
+  <p>Empowering Young Learners Through Play</p>
+</footer>
+
+<script>
+
+/* =========================================
+   VISION KIDS LEARNING
+   PART 2: CORE FUNCTIONS
+========================================= */
+
+const VISION_VERSION = "2.0";
+
+let selectedClass = localStorage.getItem("visionKidsLastLevel") || "";
+let learnerName = "";
+let totalStars = 0;
+let completedActivities = 0;
+let currentWeek = 1;
+let currentTerm = 1;
+let currentArea = "language";
+let currentLesson = null;
+let currentQuestions = [];
+let currentQuestionIndex = 0;
+let currentScore = 0;
+let routineSeconds = 1800;
+let routineInterval = null;
+let routineRunning = false;
+let appLanguage = localStorage.getItem("visionKidsLanguage") || "en";
+
+let learnerProgress = {
+  stars: 0,
+  activities: 0,
+  completedWeeks: [],
+  completedAreas: {},
+  tasks: {}
+};
+
+const screenIds = [
+  "home","routine","classroom","lesson",
+  "game","results","progress","parent"
+];
+
+/* NAVIGATION */
+
+function showScreen(screenName) {
+  if (!screenIds.includes(screenName)) return;
+
+  screenIds.forEach(id => {
+    const element = document.getElementById(id);
+    if (element) element.classList.toggle("active", id === screenName);
+  });
+
+  if (screenName === "progress") updateProgress();
+  if (screenName === "parent") renderParentDashboard();
+}
+
+/* LEARNER PROFILES */
+
+function profileKey() {
+  return "visionKidsProfile_" + (selectedClass || "guest");
+}
+
+function selectClass(level) {
+  selectedClass = level;
+
+  const existing = localStorage.getItem(profileKey());
+  if (existing) {
+    try {
+      const profile = JSON.parse(existing);
+      learnerName = profile.name || "";
+    } catch (error) {
+      learnerName = "";
+    }
+  }
+
+  const answer = prompt(
+    "What is the learner's name?",
+    learnerName
+  );
+
+  if (answer === null) return;
+
+  learnerName = answer.trim();
+
+  if (!learnerName) {
+    alert("Please enter the learner's name.");
+    return;
+  }
+
+  localStorage.setItem("visionKidsLastLevel", selectedClass);
+  loadProgress();
+  saveLearnerProfile();
+  updateHome();
+
+  document.getElementById("classroomWelcome").textContent =
+    "Welcome " + learnerName + "! You are learning in " + selectedClass + ".";
+
+  showScreen("routine");
+  teacherSay("Welcome " + learnerName + "! Let's enjoy learning together.");
+}
+
+function saveLearnerProfile() {
+  if (!selectedClass || !learnerName) return;
+
+  localStorage.setItem(profileKey(), JSON.stringify({
+    name: learnerName,
+    level: selectedClass
+  }));
+}
+
+function changeLearner() {
+  const answer = confirm("Would you like to change the learner?");
+  if (answer) {
+    learnerName = "";
+    showScreen("home");
+  }
+}
+
+/* PROGRESS STORAGE */
+
+function loadProgress() {
+  try {
+    const saved = localStorage.getItem(
+      "visionKidsProgress_" + selectedClass
+    );
+
+    learnerProgress = saved ? JSON.parse(saved) : {
+      stars: 0,
+      activities: 0,
+      completedWeeks: [],
+      completedAreas: {},
+      tasks: {}
+    };
+
+    totalStars = Number(learnerProgress.stars) || 0;
+    completedActivities = Number(learnerProgress.activities) || 0;
+  } catch (error) {
+    learnerProgress = {
+      stars: 0,
+      activities: 0,
+      completedWeeks: [],
+      completedAreas: {},
+      tasks: {}
+    };
+    totalStars = 0;
+    completedActivities = 0;
+  }
+}
+
+function saveProgress() {
+  if (!selectedClass) return;
+
+  learnerProgress.stars = totalStars;
+  learnerProgress.activities = completedActivities;
+
+  localStorage.setItem(
+    "visionKidsProgress_" + selectedClass,
+    JSON.stringify(learnerProgress)
+  );
+
+  saveLearnerProfile();
+  updateProgress();
+}
+
+function recordActivity(stars = 1) {
+  completedActivities++;
+  totalStars += Math.max(0, Number(stars) || 0);
+  saveProgress();
+  updateHome();
+  updateProgress();
+  renderParentDashboard();
+}
+
+/* RESTORE LAST LEARNER */
+
+function restoreLearnerProfile() {
+  if (!selectedClass) return;
+
+  try {
+    const saved = localStorage.getItem(profileKey());
+    if (!saved) return;
+
+    const profile = JSON.parse(saved);
+    learnerName = profile.name || "";
+
+    if (learnerName) {
+      loadProgress();
+      updateHome();
+
+      document.getElementById("classroomWelcome").textContent =
+        "Welcome back " + learnerName + "! Choose a learning area.";
+    }
+  } catch (error) {
+    console.log("Profile could not be restored.");
+  }
+}
+
+/* HOME AND PROGRESS */
+
+function updateHome() {
+  const welcome = document.getElementById("learnerWelcome");
+  const summary = document.getElementById("profileSummary");
+
+  if (welcome) {
+    welcome.textContent = learnerName
+      ? "Welcome back, " + learnerName + " (" + selectedClass + ")!"
+      : "Choose your class to begin.";
+  }
+
+  if (summary) {
+    summary.textContent = learnerName
+      ? totalStars + " stars earned ⭐"
+      : "";
+  }
+}
+
+function updateProgress() {
+  const percent = Math.round(
+    (learnerProgress.completedWeeks.length / 36) * 100
+  );
+
+  document.getElementById("progressLearner").textContent =
+    learnerName || "No learner selected";
+
+  document.getElementById("starCount").textContent = totalStars;
+  document.getElementById("activityCount").textContent = completedActivities;
+
+  document.getElementById("completedWeekCount").textContent =
+    learnerProgress.completedWeeks.length;
+
+  document.getElementById("overallProgress").style.width =
+    percent + "%";
+
+  document.getElementById("progressMessage").textContent =
+    percent >= 100 ? "Wonderful! You completed the whole year!" :
+    percent >= 50 ? "Amazing progress! Keep going!" :
+    "Every lesson makes you stronger. Keep learning!";
+
+  renderWeeklyProgressList();
+}
+
+/* TEACHER SPEECH */
+
+function speak(message) {
+  if (!("speechSynthesis" in window)) {
+    alert(message);
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(message);
+  utterance.lang = appLanguage === "sw" ? "sw-KE" : "en-KE";
+  utterance.rate = 0.85;
+  utterance.pitch = 1.1;
+
+  window.speechSynthesis.speak(utterance);
+}
+
+function teacherSay(message) {
+  const targets = [
+    "homeTeacherMessage",
+    "classTeacherMessage",
+    "lessonTeacherMessage"
+  ];
+
+  targets.forEach(id => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = message;
+  });
+
+  speak(message);
+}
+
+function teacherTalk() {
+  teacherSay(
+    learnerName
+      ? "Hello " + learnerName + "! I am happy to learn with you today."
+      : "Hello little learner! Choose a learning activity."
+  );
+}
+
+/* 30-MINUTE ROUTINE */
+
+function updateRoutineClock() {
+  const minutes = Math.floor(routineSeconds / 60);
+  const seconds = routineSeconds % 60;
+
+  document.getElementById("routineClock").textContent =
+    String(minutes).padStart(2,"0") + ":" +
+    String(seconds).padStart(2,"0");
+}
+
+function startRoutine() {
+  if (routineRunning) return;
+
+  if (routineSeconds <= 0) routineSeconds = 1800;
+
+  routineRunning = true;
+
+  document.getElementById("routineMessage").textContent =
+    "Your learning session has started. Enjoy!";
+
+  routineInterval = setInterval(() => {
+    routineSeconds--;
+    updateRoutineClock();
+
+    if (routineSeconds <= 0) {
+      pauseRoutine();
+      document.getElementById("routineMessage").textContent =
+        "Wonderful! Your 30-minute learning session is complete.";
+      teacherSay("Well done! You have completed your learning session.");
+    }
+  }, 1000);
+}
+
+function pauseRoutine() {
+  clearInterval(routineInterval);
+  routineRunning = false;
+}
+
+function resetRoutine() {
+  pauseRoutine();
+  routineSeconds = 1800;
+  updateRoutineClock();
+
+  document.getElementById("routineMessage").textContent =
+    "Your timer is ready.";
+}
+
+/* LANGUAGE SETTING */
+
+const languageWords = {
+  en: {
+    welcome:"Welcome to Vision Kids Learning!",
+    classroom:"Our Classroom",
+    language:"Language Activities",
+    math:"Mathematical Activities",
+    environment:"Environmental Activities",
+    creative:"Creative Activities",
+    cre:"Christian Religious Education"
+  },
+  sw: {
+    welcome:"Karibu katika Vision Kids Learning!",
+    classroom:"Darasa Letu",
+    language:"Shughuli za Lugha",
+    math:"Shughuli za Hisabati",
+    environment:"Shughuli za Mazingira",
+    creative:"Shughuli za Ubunifu",
+    cre:"Elimu ya Dini ya Kikristo"
+  }
+};
+
+function setLanguage(language) {
+  appLanguage = language === "sw" ? "sw" : "en";
+  localStorage.setItem("visionKidsLanguage", appLanguage);
+
+  document.getElementById("languageSelector").value = appLanguage;
+
+  document.querySelector("#home h2").textContent =
+    languageWords[appLanguage].welcome;
+
+  document.querySelector("#classroom h2").textContent =
+    languageWords[appLanguage].classroom;
+
+  const labels = [
+    ["language","📖"],
+    ["math","🔢"],
+    ["environment","🌳"],
+    ["creative","🎨"],
+    ["cre","✝️"]
+  ];
+
+  document.querySelectorAll(".area-button").forEach((button,index) => {
+    const key = labels[index][0];
+    button.innerHTML =
+      "<span>" + labels[index][1] + "</span>" +
+      languageWords[appLanguage][key];
+  });
+}
+
+/* INITIALISE CORE APP */
+
+document.getElementById("languageSelector").value = appLanguage;
+
+restoreLearnerProfile();
+updateRoutineClock();
+updateHome();
+
+
+/* =========================================
+   PART 3: FULL YEAR CURRICULUM
+========================================= */
+
+const curriculum = {
+  PP1: [
+    "Welcome to School",
+    "Greetings and Communication",
+    "Myself and My Body",
+    "Our Five Senses",
+    "Clothes and Personal Hygiene",
+    "My Family",
+    "My Home",
+    "Food and Healthy Eating",
+    "Domestic and Wild Animals",
+    "Plants Around Us",
+    "Numbers, Shapes and Patterns",
+    "Term One Revision and Assessment",
+
+    "Our Neighbourhood",
+    "School and Community",
+    "Listening and Speaking",
+    "Early Reading Readiness",
+    "Pre-writing and Drawing",
+    "Counting and Number Recognition",
+    "Shapes, Colours and Patterns",
+    "Measurement and Comparison",
+    "Music and Movement",
+    "Water, Weather and Environment",
+    "Living Things and Caring for Nature",
+    "Term Two Revision and Assessment",
+
+    "Transport and Road Safety",
+    "Community Helpers",
+    "Communication and Early Literacy",
+    "Sounds, Letters and Simple Words",
+    "Numbers and Simple Mathematics",
+    "Shapes, Patterns and Measurement",
+    "Health, Hygiene and Safety",
+    "Plants, Animals and Environment",
+    "Creative Arts and Practical Skills",
+    "CRE: Love, Kindness and Good Values",
+    "General Revision",
+    "Final Assessment and Grade One Readiness"
+  ],
+
+  PP2: [
+    "Welcome Back to School",
+    "Myself and My Body",
+    "My Family",
+    "Senses, Health and Hygiene",
+    "Clothes and Responsibility",
+    "Home and Household Responsibilities",
+    "Food and Nutrition",
+    "Animals Around Us",
+    "Plants and Farming",
+    "Weather, Water and Environment",
+    "Numbers, Shapes and Patterns",
+    "Term One Revision and Assessment",
+
+    "Our Neighbourhood and Services",
+    "Communication and Technology",
+    "Reading, Stories and Sounds",
+    "Pre-writing and Handwriting Readiness",
+    "Counting and Number Operations",
+    "Measurement, Comparison and Sorting",
+    "Music, Movement and Coordination",
+    "Water, Weather and Conservation",
+    "Living Things and Animal Care",
+    "Health, Nutrition and Safety",
+    "Creative Arts and Practical Skills",
+    "Term Two Revision and Assessment",
+
+    "Transport and Road Safety",
+    "Occupations and Community Responsibility",
+    "Language Development and Early Literacy",
+    "Letters, Sounds and Simple Reading",
+    "Numbers, Operations and Reasoning",
+    "Shapes, Patterns and Measurement",
+    "Health, Hygiene and Safety",
+    "Plants, Animals and Environment",
+    "Practical Life Skills and Independence",
+    "CRE: Love, Kindness and Good Values",
+    "General Revision",
+    "Final Assessment and Grade One Readiness"
+  ]
+};
+
+const areaDetails = {
+  language: {
+    title: "Language Activities",
+    icon: "📖",
+    pp1: [
+      "Practise greetings, listening, speaking, naming objects, sounds, letters, drawing and early reading.",
+      "Learn to listen carefully, speak clearly, recognise sounds and communicate with others."
+    ],
+    pp2: [
+      "Practise storytelling, vocabulary, sounds, letters, words, reading readiness and communication.",
+      "Develop listening, speaking, sound awareness, early reading and handwriting readiness."
+    ],
+    activities: [
+      "Listen to the teacher and repeat the words.",
+      "Name familiar people, objects and pictures.",
+      "Practise sounds and simple words.",
+      "Tell a short story using pictures."
+    ]
+  },
+
+  math: {
+    title: "Mathematical Activities",
+    icon: "🔢",
+    pp1: [
+      "Count objects, recognise numbers, compare sizes, identify shapes and create simple patterns.",
+      "Use everyday objects to practise counting, sorting and matching."
+    ],
+    pp2: [
+      "Practise counting, number recognition, simple operations, sorting, patterns and measurement.",
+      "Solve simple problems using objects, pictures and number games."
+    ],
+    activities: [
+      "Count objects aloud.",
+      "Match numbers with groups of objects.",
+      "Identify shapes and colours.",
+      "Arrange objects by size, shape or number."
+    ]
+  },
+
+  environment: {
+    title: "Environmental Activities",
+    icon: "🌳",
+    pp1: [
+      "Explore the home, school, family, animals, plants, weather, water and community.",
+      "Learn to care for living things and keep the environment clean."
+    ],
+    pp2: [
+      "Explore community services, plants, animals, farming, weather, water and conservation.",
+      "Practise responsibility, safety and care for the environment."
+    ],
+    activities: [
+      "Identify living and non-living things.",
+      "Name animals and their homes.",
+      "Talk about plants and how they grow.",
+      "Practise keeping the environment clean."
+    ]
+  },
+
+  creative: {
+    title: "Creative Activities",
+    icon: "🎨",
+    pp1: [
+      "Explore drawing, colouring, singing, movement, modelling and creative expression.",
+      "Use hands and simple materials to make pictures, patterns and objects."
+    ],
+    pp2: [
+      "Develop drawing, painting, music, movement, modelling and practical skills.",
+      "Create simple artworks and express ideas through music and movement."
+    ],
+    activities: [
+      "Draw an object you know.",
+      "Colour a picture carefully.",
+      "Sing a simple song.",
+      "Make patterns using shapes."
+    ]
+  },
+
+  cre: {
+    title: "Christian Religious Education",
+    icon: "✝️",
+    pp1: [
+      "Learn about God's love, creation, family, kindness, sharing, thankfulness and caring for others.",
+      "Listen to Bible stories and practise good values in daily life."
+    ],
+    pp2: [
+      "Explore Bible stories, God's creation, love, forgiveness, honesty, kindness and responsibility.",
+      "Practise Christian values at home, school and in the community."
+    ],
+    activities: [
+      "Listen to a Bible story.",
+      "Talk about loving and helping others.",
+      "Practise saying thank you.",
+      "Show kindness and respect."
+    ]
+  }
+};
+
+/* WEEK AND TERM INFORMATION */
+
+function getTerm(week) {
+  if (week <= 12) return 1;
+  if (week <= 24) return 2;
+  return 3;
+}
+
+function getTermWeek(week) {
+  return ((week - 1) % 12) + 1;
+}
+
+function getWeekTopic() {
+  const level = selectedClass || "PP1";
+  return curriculum[level][currentWeek - 1];
+}
+
+function getCurrentTermName() {
+  return "Term " + getTerm(currentWeek);
+}
+
+/* LEARNING AREA NAVIGATION */
+
+function openArea(area) {
+  if (!areaDetails[area]) return;
+
+  if (!selectedClass) {
+    alert("Please choose PP1 or PP2 first.");
+    showScreen("home");
+    return;
+  }
+
+  currentArea = area;
+  showScreen("classroom");
+
+  const details = areaDetails[area];
+  const panel = document.getElementById("curriculumPanel");
+
+  panel.innerHTML = `
+    <div class="card">
+      <h2>${details.icon} ${details.title}</h2>
+      <p>Select a week to open your lesson.</p>
+
+      <label for="weekSelector">Choose curriculum week:</label>
+      <select id="weekSelector" onchange="changeWeek(this.value)">
+        ${curriculum[selectedClass].map((topic,index) => `
+          <option value="${index + 1}" ${index + 1 === currentWeek ? "selected" : ""}>
+            Week ${index + 1} — ${topic}
+          </option>
+        `).join("")}
+      </select>
+
+      <p><strong>${getCurrentTermName()}</strong></p>
+      <h3>Week ${currentWeek}: ${getWeekTopic()}</h3>
+
+      <p>${details[selectedClass.toLowerCase()][0]}</p>
+
+      <button class="main-button" onclick="openCurrentLesson()">
+        📚 Open This Lesson
+      </button>
+    </div>
+  `;
+}
+
+function changeWeek(value) {
+  const week = Number(value);
+  if (!Number.isInteger(week) || week < 1 || week > 36) return;
+
+  currentWeek = week;
+  currentTerm = getTerm(week);
+  openArea(currentArea);
+}
+
+/* OPEN THE SELECTED WEEK'S LESSON */
+
+
+function openCurrentLesson() {
+  if (!selectedClass) {
+    alert("Choose PP1 or PP2 first.");
+    return;
+  }
+
+  const details = areaDetails[currentArea];
+  const levelData = details[selectedClass.toLowerCase()];
+  const description = levelData[0];
+  const objective = levelData[1];
+
+  currentLesson = {
+    level: selectedClass,
+    week: currentWeek,
+    term: getTerm(currentWeek),
+    topic: getWeekTopic(),
+    area: currentArea,
+    title: details.title
+  };
+
+  const lessonTitles = [
+    "Introduction and discovery",
+    "Learning and exploration",
+    "Practice and application",
+    "Revision and understanding"
+  ];
+
+  document.getElementById("lessonTitle").textContent =
+    details.icon + " " + details.title;
+
+  document.getElementById("weekLessonContent").innerHTML = `
+    <h3>Week ${currentWeek}: ${currentLesson.topic}</h3>
+    <p>Choose one of your four lessons below.</p>
+
+    <div class="card">
+      <h3>📚 This week's learning topic</h3>
+      <p>${description}</p>
+      <p><strong>Learning objective:</strong> ${objective}</p>
+    </div>
+
+    ${lessonTitles.map((title, index) => `
+      <div class="card">
+        <h3>📖 Lesson ${index + 1}</h3>
+        <p>${title}</p>
+        <button class="main-button"
+          onclick="openDailyLesson(${index + 1})">
+          Start Lesson ${index + 1}
+        </button>
+      </div>
+    `).join("")}
+  `;
+
+  showScreen("lesson");
+  const message = "Welcome to week " + currentWeek +
+    ". We have four lessons in " + details.title +
+    ". Choose your first lesson. Let us learn together!";
+  document.getElementById("lessonTeacherMessage").textContent = message;
+  speak(message);
+}
+
+function openDailyLesson(number) {
+  const details = areaDetails[currentArea];
+  const levelData = details[selectedClass.toLowerCase()];
+
+  const lessonTitles = [
+    "Introduction and discovery",
+    "Learning and exploration",
+    "Practice and application",
+    "Revision and understanding"
+  ];
+
+  const lessonGuides = [
+    "Look at the topic carefully. Listen to your teacher and discover what it means.",
+    "Explore the topic using examples, pictures and questions.",
+    "Practise what you have learned by completing the activities.",
+    "Remember what you have learned and answer questions to show your understanding."
+  ];
+
+  const activities = details.activities || [];
+
+  const selectedActivities = activities.filter(
+    (item, index) => index % 4 === number - 1
+  );
+
+  currentLesson.lessonNumber = number;
+  currentLesson.lessonTitle = lessonTitles[number - 1];
+
+  document.getElementById("lessonTitle").textContent =
+    details.icon + " Lesson " + number;
+
+  document.getElementById("weekLessonContent").innerHTML = `
+    <h3>Week ${currentWeek}: ${currentLesson.topic}</h3>
+    <div class="card">
+      <h3>📖 Lesson ${number}: ${lessonTitles[number - 1]}</h3>
+      <p>${levelData[0]}</p>
+      <h3>🎯 What you will learn</h3>
+      <p>${levelData[1]}</p>
+      <h3>👩‍🏫 Teacher's explanation</h3>
+      <p>${lessonGuides[number - 1]}</p>
+    </div>
+
+    <div class="card">
+      <h3>🌟 Learning activities</h3>
+      <ul style="padding-left:22px">
+        ${(selectedActivities.length ? selectedActivities : [
+          "Listen carefully to your teacher.",
+          "Look at the examples and describe what you see."
+        ]).map(item => `<li style="margin:8px 0">${item}</li>`).join("")}
+      </ul>
+    </div>
+
+    <button class="secondary-button" onclick="openCurrentLesson()">
+      Back to the four lessons
+    </button>
+
+    <button class="main-button" onclick="readLesson()">
+      🔊 Teacher, read this lesson
+    </button>
+  `;
+
+  const message = "Welcome to lesson " + number +
+    ". Today we are learning " + currentLesson.topic +
+    ". " + lessonGuides[number - 1];
+
+  document.getElementById("lessonTeacherMessage").textContent = message;
+  showScreen("lesson");
+  speak(message);
+}
+
+
+/* =========================================
+   PART 4: INTERACTIVE LEARNING GAMES
+========================================= */
+
+const gameContentData = {
+  language: [
+    { picture:"🐱", question:"What is this animal?", answer:"CAT", options:["CAT","DOG","COW"] },
+    { picture:"🍎", question:"What is this fruit?", answer:"APPLE", options:["BALL","APPLE","BOOK"] },
+    { picture:"☀️", question:"What do we see in the sky during the day?", answer:"SUN", options:["SUN","BED","CUP"] }
+  ],
+  math: [
+    { picture:"🍎🍎", question:"How many apples do you see?", answer:"2", options:["1","2","3"] },
+    { picture:"⭐⭐⭐", question:"How many stars are there?", answer:"3", options:["2","3","4"] },
+    { picture:"🔴", question:"What shape is this?", answer:"CIRCLE", options:["SQUARE","TRIANGLE","CIRCLE"] }
+  ],
+  environment: [
+    { picture:"🐄", question:"Which animal gives us milk?", answer:"COW", options:["COW","LION","SNAKE"] },
+    { picture:"🌳", question:"What is this?", answer:"TREE", options:["CAR","TREE","HOUSE"] },
+    { picture:"🐟", question:"Where does a fish live?", answer:"WATER", options:["WATER","TREE","ROAD"] }
+  ],
+  creative: [
+    { picture:"🎨", question:"What do we use to paint?", answer:"PAINT", options:["PAINT","SPOON","SHOE"] },
+    { picture:"🎵", question:"What do we use to make music?", answer:"INSTRUMENT", options:["INSTRUMENT","PLATE","BED"] },
+    { picture:"✏️", question:"What can we use to draw?", answer:"PENCIL", options:["PENCIL","CUP","BALL"] }
+  ],
+  cre: [
+    { picture:"❤️", question:"What should we show to others?", answer:"LOVE", options:["LOVE","HATE","ANGER"] },
+    { picture:"🙏", question:"What can we do to thank God?", answer:"PRAY", options:["PRAY","FIGHT","SHOUT"] },
+    { picture:"🤝", question:"What should we do when someone needs help?", answer:"HELP", options:["HELP","IGNORE","LAUGH"] }
+  ]
+};
+
+let matchingCards = [];
+let selectedMatch = [];
+let matchedPairs = 0;
+let matchingLocked = false;
+let pictureIndex = 0;
+let pictureScore = 0;
+let sortingIndex = 0;
+let drawingCanvas = null;
+let drawingContext = null;
+let drawingActive = false;
+let drawingColour = "#2463a6";
+let drawingSize = 5;
+
+/* GAMES MENU */
+
+function openGamesMenu() {
+  showScreen("game");
+
+  document.getElementById("gameContent").innerHTML = `
+    <p>Choose your favourite learning activity.</p>
+
+    <div class="game-grid">
+      <button class="area-button" onclick="startMatchingGame()">
+        <span>🧩</span>Matching Game
+      </button>
+
+      <button class="area-button" onclick="startPictureGame()">
+        <span>🖼️</span>Picture Recognition
+      </button>
+
+      <button class="area-button" onclick="openFlashcards()">
+        <span>🌟</span>Picture Flashcards
+      </button>
+
+      <button class="area-button" onclick="startSortingGame()">
+        <span>🧺</span>Sorting Game
+      </button>
+
+      <button class="area-button" onclick="openColouringGame()">
+        <span>🎨</span>Colouring and Drawing
+      </button>
+    </div>
+
+    <button class="secondary-button" onclick="showScreen('lesson')">
+      ⬅ Back to Lesson
+    </button>
+  `;
+}
+
+/* MATCHING GAME */
+
+function startMatchingGame() {
+  const pairs = {
+    language:[
+      ["🐱","CAT"],["🐶","DOG"],["🍎","APPLE"],["📘","BOOK"]
+    ],
+    math:[
+      ["🍎","1"],["🍎🍎","2"],["⭐ ⭐ ⭐","3"],["⚽⚽⚽⚽","4"]
+    ],
+    environment:[
+      ["🐟","WATER"],["🐦","NEST"],["🐄","FARM"],["🌳","TREE"]
+    ],
+    creative:[
+      ["🖍️","CRAYON"],["🎵","MUSIC"],["🖌️","BRUSH"],["🎨","PAINT"]
+    ],
+    cre:[
+      ["❤️","LOVE"],["🙏","PRAYER"],["🤝","KINDNESS"],["😊","JOY"]
+    ]
+  };
+
+  const source = pairs[currentArea] || pairs.language;
+
+  matchingCards = source.flatMap((pair,index) => [
+    { id:index, value:pair[0], type:"picture" },
+    { id:index, value:pair[1], type:"word" }
+  ]).sort(() => Math.random() - 0.5);
+
+  selectedMatch = [];
+  matchedPairs = 0;
+  matchingLocked = false;
+
+  showScreen("game");
+  renderMatchingGame();
+  teacherSay("Let's match the pictures with their correct words!");
+}
+
+function renderMatchingGame() {
+  const content = document.getElementById("gameContent");
+
+  content.innerHTML = `
+    <h3>🧩 Match the pictures and words</h3>
+    <p>Tap two cards that belong together.</p>
+    <p>Correct pairs: ${matchedPairs} / 4</p>
+
+    <div class="game-grid" id="matchingGrid">
+      ${matchingCards.map((card,index) => `
+        <button class="area-button" id="matchCard${index}"
+          onclick="chooseMatchingCard(${index})">
+          <span>❓</span>Tap me
+        </button>
+      `).join("")}
+    </div>
+
+    <button class="secondary-button" onclick="openGamesMenu()">Back to Games</button>
+  `;
+}
+
+function chooseMatchingCard(index) {
+  if (matchingLocked) return;
+
+  const card = matchingCards[index];
+  const button = document.getElementById("matchCard" + index);
+
+  if (!button || button.dataset.matched === "yes" ||
+      selectedMatch.some(item => item.index === index)) return;
+
+  button.innerHTML = "<span>" + card.value + "</span>";
+  selectedMatch.push({index,card});
+
+  if (selectedMatch.length === 2) {
+    matchingLocked = true;
+
+    const first = selectedMatch[0];
+    const second = selectedMatch[1];
+
+    if (first.card.id === second.card.id &&
+        first.card.type !== second.card.type) {
+
+      document.getElementById("matchCard" + first.index).dataset.matched = "yes";
+      document.getElementById("matchCard" + second.index).dataset.matched = "yes";
+
+      matchedPairs++;
+      recordActivity(1);
+      teacherSay("Wonderful! You found the correct match!");
+
+      setTimeout(() => {
+        selectedMatch = [];
+        matchingLocked = false;
+
+        if (matchedPairs === 4) {
+          finishMatchingGame();
+        } else {
+          renderMatchingStatus();
+        }
+      }, 600);
+
+    } else {
+      teacherSay("Not quite. Try another pair!");
+
+      setTimeout(() => {
+        selectedMatch.forEach(item => {
+          const element = document.getElementById("matchCard" + item.index);
+          if (element && element.dataset.matched !== "yes") {
+            element.innerHTML = "<span>❓</span>Tap me";
+          }
+        });
+
+        selectedMatch = [];
+        matchingLocked = false;
+      }, 1000);
+    }
+  }
+}
+
+function renderMatchingStatus() {
+  const counter = document.querySelector("#gameContent p:nth-of-type(2)");
+  if (counter) counter.textContent = "Correct pairs: " + matchedPairs + " / 4";
+}
+
+function finishMatchingGame() {
+  document.getElementById("gameContent").innerHTML = `
+    <div class="center">
+      <div style="font-size:65px">🏆🌟</div>
+      <h2>Excellent work!</h2>
+      <p>You matched all four pairs.</p>
+      <button class="main-button" onclick="openGamesMenu()">Choose another game</button>
+    </div>
+  `;
+
+  teacherSay("Amazing work! You matched all the cards!");
+}
+
+/* PICTURE RECOGNITION */
+
+function startPictureGame() {
+  pictureIndex = 0;
+  pictureScore = 0;
+  showScreen("game");
+  renderPictureQuestion();
+}
+
+function renderPictureQuestion() {
+  const questions = gameContentData[currentArea] || gameContentData.language;
+
+  if (pictureIndex >= questions.length) {
+    finishPictureGame();
+    return;
+  }
+
+  const item = questions[pictureIndex];
+
+  document.getElementById("gameContent").innerHTML = `
+    <h3>🖼️ Picture Recognition</h3>
+    <p>Question ${pictureIndex + 1} of ${questions.length}</p>
+    <div class="lesson-picture">${item.picture}</div>
+    <h3 class="center">${item.question}</h3>
+
+    ${item.options.map(option => `
+      <button class="activity-option" onclick="answerPictureQuestion('${option}')">
+        ${option}
+      </button>
+    `).join("")}
+  `;
+
+  teacherSay(item.question);
+}
+
+function answerPictureQuestion(answer) {
+  const questions = gameContentData[currentArea] || gameContentData.language;
+  const item = questions[pictureIndex];
+
+  if (answer === item.answer) {
+    pictureScore++;
+    recordActivity(1);
+    teacherSay("Correct! Very good!");
+  } else {
+    teacherSay("Good try! The correct answer is " + item.answer + ".");
+  }
+
+  pictureIndex++;
+  setTimeout(renderPictureQuestion, 700);
+}
+
+function finishPictureGame() {
+  document.getElementById("gameContent").innerHTML = `
+    <div class="center">
+      <div style="font-size:60px">🌟</div>
+      <h2>Picture Game Complete!</h2>
+      <p>You scored ${pictureScore} out of 3.</p>
+      <button class="main-button" onclick="openGamesMenu()">More Games</button>
+    </div>
+  `;
+
+  teacherSay("You have finished the picture game. Well done!");
+}
+
+/* FLASHCARDS */
+
+let flashcardIndex = 0;
+
+function openFlashcards() {
+  flashcardIndex = 0;
+  showScreen("game");
+  renderFlashcard();
+}
+
+function renderFlashcard() {
+  const cards = (gameContentData[currentArea] || gameContentData.language);
+
+  if (flashcardIndex >= cards.length) flashcardIndex = 0;
+
+  const card = cards[flashcardIndex];
+
+  document.getElementById("gameContent").innerHTML = `
+    <h3>🌟 Picture Flashcards</h3>
+    <div class="card center">
+      <div class="lesson-picture">${card.picture}</div>
+      <h2>${card.answer}</h2>
+      <p>Card ${flashcardIndex + 1} of ${cards.length}</p>
+    </div>
+    <button class="main-button" onclick="speak('${card.answer}')">🔊 Listen</button>
+    <button class="secondary-button" onclick="nextFlashcard()">Next Card ➡</button>
+    <button class="secondary-button" onclick="openGamesMenu()">Back to Games</button>
+  `;
+}
+
+function nextFlashcard() {
+  flashcardIndex++;
+  renderFlashcard();
+}
+
+/* SORTING GAME */
+
+const sortingData = {
+  language:[
+    {item:"🍎",label:"APPLE",group:"OBJECT",options:["OBJECT","ANIMAL"]},
+    {item:"🐕",label:"DOG",group:"ANIMAL",options:["ANIMAL","OBJECT"]},
+    {item:"📘",label:"BOOK",group:"OBJECT",options:["ANIMAL","OBJECT"]}
+  ],
+  math:[
+    {item:"🔴",label:"CIRCLE",group:"SHAPE",options:["SHAPE","ANIMAL"]},
+    {item:"🔺",label:"TRIANGLE",group:"SHAPE",options:["SHAPE","FRUIT"]},
+    {item:"🍌",label:"BANANA",group:"FRUIT",options:["SHAPE","FRUIT"]}
+  ],
+  environment:[
+    {item:"🐄",label:"COW",group:"ANIMAL",options:["ANIMAL","PLANT"]},
+    {item:"🌳",label:"TREE",group:"PLANT",options:["ANIMAL","PLANT"]},
+    {item:"🌻",label:"FLOWER",group:"PLANT",options:["PLANT","ANIMAL"]}
+  ],
+  creative:[
+    {item:"🖍️",label:"CRAYON",group:"ART",options:["ART","MUSIC"]},
+    {item:"🎵",label:"SONG",group:"MUSIC",options:["ART","MUSIC"]},
+    {item:"🖌️",label:"PAINTBRUSH",group:"ART",options:["ART","MUSIC"]}
+  ],
+  cre:[
+    {item:"❤️",label:"LOVE",group:"GOOD VALUE",options:["GOOD VALUE","NOT A GOOD VALUE"]},
+    {item:"🤝",label:"KINDNESS",group:"GOOD VALUE",options:["GOOD VALUE","NOT A GOOD VALUE"]},
+    {item:"🤥",label:"LYING",group:"NOT A GOOD VALUE",options:["GOOD VALUE","NOT A GOOD VALUE"]}
+  ]
+};
+
+function startSortingGame() {
+  sortingIndex = 0;
+  showScreen("game");
+  renderSortingQuestion();
+}
+
+function renderSortingQuestion() {
+  const items = sortingData[currentArea] || sortingData.language;
+
+  if (sortingIndex >= items.length) {
+    document.getElementById("gameContent").innerHTML = `
+      <h2>🎉 Sorting Complete!</h2>
+      <p>Wonderful work!</p>
+      <button class="main-button" onclick="openGamesMenu()">More Games</button>
+    `;
+    teacherSay("You sorted all the items. Excellent!");
+    return;
+  }
+
+  const item = items[sortingIndex];
+
+  document.getElementById("gameContent").innerHTML = `
+    <h3>🧺 Sorting Game</h3>
+    <p>Choose the correct group for this item.</p>
+    <div class="lesson-picture">${item.item}</div>
+    <h2 class="center">${item.label}</h2>
+    ${item.options.map(option => `
+      <button class="activity-option" onclick="answerSorting('${option}')">${option}</button>
+    `).join("")}
+  `;
+}
+
+function answerSorting(answer) {
+  const items = sortingData[currentArea] || sortingData.language;
+  const item = items[sortingIndex];
+
+  if (answer === item.group) {
+    recordActivity(1);
+    teacherSay("Correct sorting! Well done!");
+  } else {
+    teacherSay("Try again. Think carefully!");
+    return;
+  }
+
+  sortingIndex++;
+  setTimeout(renderSortingQuestion, 700);
+}
+
+/* COLOURING AND DRAWING */
+
+function openColouringGame() {
+  showScreen("game");
+
+  document.getElementById("gameContent").innerHTML = `
+    <h3>🎨 Colouring and Drawing</h3>
+    <p>Draw anything you like!</p>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+      <button class="secondary-button" onclick="chooseDrawingColour('#ff0000')">🔴 Red</button>
+      <button class="secondary-button" onclick="chooseDrawingColour('#0000ff')">🔵 Blue</button>
+      <button class="secondary-button" onclick="chooseDrawingColour('#008000')">🟢 Green</button>
+      <button class="secondary-button" onclick="chooseDrawingColour('#ffcc00')">🟡 Yellow</button>
+      <button class="secondary-button" onclick="chooseDrawingColour('#000000')">⚫ Black</button>
+    </div>
+
+    <label>Brush size</label>
+    <input type="range" min="2" max="20" value="5"
+      onchange="drawingSize=Number(this.value)">
+
+    <canvas id="drawingCanvas" width="700" height="350"></canvas>
+
+    <button class="secondary-button" onclick="clearDrawing()">Clear</button>
+    <button class="main-button" onclick="recordActivity(1);teacherSay('Beautiful artwork!')">Finish Artwork ⭐</button>
+    <button class="secondary-button" onclick="openGamesMenu()">Back to Games</button>
+  `;
+
+  drawingCanvas = document.getElementById("drawingCanvas");
+  drawingContext = drawingCanvas.getContext("2d");
+  drawingContext.lineCap = "round";
+  drawingContext.lineJoin = "round";
+
+  drawingCanvas.addEventListener("pointerdown", startDrawing);
+  drawingCanvas.addEventListener("pointermove", continueDrawing);
+  drawingCanvas.addEventListener("pointerup", stopDrawing);
+  drawingCanvas.addEventListener("pointerleave", stopDrawing);
+}
+
+function chooseDrawingColour(colour) {
+  drawingColour = colour;
+}
+
+function drawingPosition(event) {
+  const rect = drawingCanvas.getBoundingClientRect();
+  return {
+    x:(event.clientX - rect.left) * drawingCanvas.width / rect.width,
+    y:(event.clientY - rect.top) * drawingCanvas.height / rect.height
+  };
+}
+
+function startDrawing(event) {
+  drawingActive = true;
+  drawingCanvas.setPointerCapture(event.pointerId);
+
+  const position = drawingPosition(event);
+  drawingContext.beginPath();
+  drawingContext.moveTo(position.x,position.y);
+}
+
+function continueDrawing(event) {
+  if (!drawingActive) return;
+
+  const position = drawingPosition(event);
+  drawingContext.strokeStyle = drawingColour;
+  drawingContext.lineWidth = drawingSize;
+  drawingContext.lineTo(position.x,position.y);
+  drawingContext.stroke();
+}
+
+function stopDrawing() {
+  drawingActive = false;
+}
+
+function clearDrawing() {
+  if (drawingContext) {
+    drawingContext.clearRect(0,0,drawingCanvas.width,drawingCanvas.height);
+  }
+}
+
+
+/* =========================================
+   PART 5: ASSIGNMENTS, ASSESSMENTS,
+   WEEKLY PROGRESS AND PARENT DASHBOARD
+========================================= */
+
+/* WEEKLY TASK RECORDS */
+
+function taskKey(task) {
+  return selectedClass + "_week" + currentWeek + "_" + currentArea + "_" + task;
+}
+
+function isTaskComplete(task) {
+  return learnerProgress.tasks[taskKey(task)] === true;
+}
+
+function completeTask(task) {
+  if (isTaskComplete(task)) return false;
+
+  learnerProgress.tasks[taskKey(task)] = true;
+  saveProgress();
+  return true;
+}
+
+/* ASSIGNMENTS */
+
+function showAssignment() {
+  if (!currentLesson) {
+    alert("Please open a lesson first.");
+    return;
+  }
+
+  const details = areaDetails[currentArea];
+
+  document.getElementById("gameContent").innerHTML = `
+    <h3>📝 Weekly Assignment</h3>
+    <p><strong>Week ${currentWeek}:</strong> ${currentLesson.topic}</p>
+    <p><strong>Learning area:</strong> ${details.title}</p>
+    <div class="card">
+      <p>${details.activities[0]}</p>
+      <p>${details.activities[1]}</p>
+      <p>Ask an adult to help you practise these activities.</p>
+    </div>
+    <p id="assignmentStatus"></p>
+    <button class="main-button" onclick="completeAssignment()">I have completed my assignment ⭐</button>
+    <button class="secondary-button" onclick="showScreen('lesson')">Back to Lesson</button>
+  `;
+
+  showScreen("game");
+
+  document.getElementById("assignmentStatus").textContent =
+    isTaskComplete("assignment")
+      ? "You have already completed this assignment."
+      : "Your assignment is waiting for you.";
+}
+
+function completeAssignment() {
+  const firstCompletion = completeTask("assignment");
+
+  if (firstCompletion) {
+    recordActivity(2);
+    teacherSay("Wonderful! You completed your assignment!");
+  } else {
+    teacherSay("You have already completed this assignment. Well done!");
+  }
+
+  showScreen("lesson");
+}
+
+/* WEEKLY ASSESSMENT */
+
+function startAssessment() {
+  if (!currentLesson) {
+    alert("Please open a lesson first.");
+    return;
+  }
+
+  currentQuestions = gameContentData[currentArea] || gameContentData.language;
+  currentQuestionIndex = 0;
+  currentScore = 0;
+
+  showScreen("game");
+  renderAssessmentQuestion();
+}
+
+function renderAssessmentQuestion() {
+  if (currentQuestionIndex >= currentQuestions.length) {
+    finishAssessment();
+    return;
+  }
+
+  const item = currentQuestions[currentQuestionIndex];
+
+  document.getElementById("gameContent").innerHTML = `
+    <h3>⭐ Weekly Assessment</h3>
+    <p>Question ${currentQuestionIndex + 1} of ${currentQuestions.length}</p>
+    <div class="lesson-picture">${item.picture}</div>
+    <h3 class="center">${item.question}</h3>
+
+    ${item.options.map(option => `
+      <button class="activity-option" onclick="answerAssessment('${option}')">
+        ${option}
+      </button>
+    `).join("")}
+  `;
+
+  teacherSay("Listen carefully and choose the correct answer.");
+}
+
+function answerAssessment(answer) {
+  const item = currentQuestions[currentQuestionIndex];
+
+  if (answer === item.answer) {
+    currentScore++;
+    teacherSay("Correct answer! Well done!");
+  } else {
+    teacherSay("Good try! Let's keep learning.");
+  }
+
+  currentQuestionIndex++;
+  setTimeout(renderAssessmentQuestion,700);
+}
+
+function finishAssessment() {
+  const total = currentQuestions.length;
+  const firstCompletion = completeTask("assessment");
+
+  if (firstCompletion) {
+    completedActivities++;
+    totalStars += currentScore;
+    saveProgress();
+  }
+
+  document.getElementById("resultsContent").innerHTML = `
+    <h3>You scored ${currentScore} out of ${total}.</h3>
+    <p>${currentScore === total
+      ? "Excellent! You answered every question correctly!"
+      : "Good effort! Keep practising and you will improve."}</p>
+    <p>Stars earned in this assessment: ${firstCompletion ? currentScore : 0} ⭐</p>
+  `;
+
+  showScreen("results");
+  updateProgress();
+  renderParentDashboard();
+
+  teacherSay("You have completed your assessment. I am proud of you!");
+}
+
+/* COMPLETE A LEARNING AREA */
+
+function markAreaComplete() {
+  if (!currentLesson) {
+    alert("Open a lesson first.");
+    return;
+  }
+
+  const key = "week" + currentWeek;
+  if (!learnerProgress.completedAreas[key]) {
+    learnerProgress.completedAreas[key] = [];
+  }
+
+  if (learnerProgress.completedAreas[key].includes(currentArea)) {
+    teacherSay("You have already completed this learning area. Well done!");
+    return;
+  }
+
+  learnerProgress.completedAreas[key].push(currentArea);
+  recordActivity(1);
+
+  if (learnerProgress.completedAreas[key].length >= 5 &&
+      !learnerProgress.completedWeeks.includes(currentWeek)) {
+    learnerProgress.completedWeeks.push(currentWeek);
+    learnerProgress.completedWeeks.sort((a,b) => a-b);
+    totalStars += 5;
+    saveProgress();
+    teacherSay("Amazing! You completed all five learning areas this week!");
+  } else {
+    teacherSay("Well done! You completed this learning area!");
+  }
+
+  saveProgress();
+  updateProgress();
+}
+
+/* WEEKLY PROGRESS DISPLAY */
+
+function renderWeeklyProgressList() {
+  const container = document.getElementById("weeklyProgressList");
+  if (!container) return;
+
+  let html = "<h3>Completed Weeks</h3>";
+
+  for (let week = 1; week <= 36; week++) {
+    const completed = learnerProgress.completedWeeks.includes(week);
+    const topic = curriculum[selectedClass || "PP1"][week - 1];
+
+    html += `
+      <div style="padding:8px;border-bottom:1px solid #eee">
+        ${completed ? "✅" : "⬜"} Week ${week}: ${topic}
+      </div>
+    `;
+  }
+
+  container.innerHTML = html;
+}
+
+/* PARENT DASHBOARD */
+
+function renderParentDashboard() {
+  const panel = document.getElementById("parentReportPanel");
+  if (!panel) return;
+
+  const completedWeeks = learnerProgress.completedWeeks.length;
+  const percent = Math.round((completedWeeks / 36) * 100);
+
+  const completedAreaCount = Object.values(
+    learnerProgress.completedAreas
+  ).reduce((sum,areas) => sum + areas.length,0);
+
+  const termOne = learnerProgress.completedWeeks.filter(w => w <= 12).length;
+  const termTwo = learnerProgress.completedWeeks.filter(w => w >= 13 && w <= 24).length;
+  const termThree = learnerProgress.completedWeeks.filter(w => w >= 25).length;
+
+  panel.innerHTML = `
+    <div class="card">
+      <h3>Child's Learning Profile</h3>
+      <p><strong>Name:</strong> ${escapeHTML(learnerName || "Not selected")}</p>
+      <p><strong>Class:</strong> ${escapeHTML(selectedClass || "Not selected")}</p>
+      <p><strong>Stars earned:</strong> ${totalStars} ⭐</p>
+      <p><strong>Activities completed:</strong> ${completedActivities}</p>
+      <p><strong>Learning areas completed:</strong> ${completedAreaCount}</p>
+    </div>
+
+    <div class="card">
+      <h3>Annual Learning Progress</h3>
+      <p>${completedWeeks} of 36 weeks completed (${percent}%).</p>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:${percent}%"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Term Reports</h3>
+      <p>Term 1: ${termOne} / 12 weeks</p>
+      <p>Term 2: ${termTwo} / 12 weeks</p>
+      <p>Term 3: ${termThree} / 12 weeks</p>
+    </div>
+
+    <div class="card">
+      <h3>Teacher's Message</h3>
+      <p>${percent === 100
+        ? "Congratulations! Your child has completed the full learning year."
+        : "Keep encouraging your child to learn, practise and enjoy every activity."}</p>
+    </div>
+  `;
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[character]);
+}
+
+/* PRINT PARENT REPORT */
+
+function printParentReport() {
+  const panel = document.getElementById("parentReportPanel");
+  if (!panel) return;
+
+  const reportWindow = window.open("", "_blank");
+
+  if (!reportWindow) {
+    alert("Please allow pop-ups to print the report.");
+    return;
+  }
+
+  reportWindow.document.title = "Vision Kids Learning Report";
+  reportWindow.document.body.innerHTML =
+    "<h2 style='text-align:center'>VISION KIDS LEARNING</h2>" +
+    "<p style='text-align:center'>Child Progress Report</p>" +
+    panel.innerHTML;
+
+  reportWindow.document.body.style.fontFamily = "Arial, sans-serif";
+  reportWindow.document.body.style.padding = "20px";
+
+  reportWindow.focus();
+  reportWindow.print();
+}
+
+
+/* =========================================
+   PART 6: FINAL INTEGRATION AND STARTUP
+========================================= */
+
+/* ADD AREA COMPLETION BUTTON TO EACH LESSON */
+
+const originalOpenCurrentLesson = openCurrentLesson;
+
+openCurrentLesson = function() {
+  originalOpenCurrentLesson();
+
+  const content = document.getElementById("weekLessonContent");
+  if (!content) return;
+
+  const button = document.createElement("button");
+  button.className = "main-button";
+  button.textContent = "✅ Complete Learning Area";
+  button.onclick = markAreaComplete;
+
+  content.appendChild(button);
+};
+
+/* ADD A QUICK GAMES BUTTON TO THE CLASSROOM */
+
+function openClassroomGames() {
+  openGamesMenu();
+}
+
+/* UPDATE THE PARENT REPORT WHEN PROGRESS CHANGES */
+
+
+
+/* CONNECTION STATUS */
+
+function addConnectionStatus() {
+  const status = document.createElement("div");
+
+  status.id = "connectionStatus";
+  status.style.cssText =
+    "text-align:center;font-size:12px;padding:6px;color:#68758c;";
+
+  status.textContent = navigator.onLine
+    ? "🟢 Online"
+    : "🟠 Offline";
+
+  document.querySelector("header").appendChild(status);
+
+  window.addEventListener("online", () => {
+    status.textContent = "🟢 Online";
+  });
+
+  window.addEventListener("offline", () => {
+    status.textContent = "🟠 Offline";
+  });
+}
+
+/* INSTALL APP BUTTON */
+
+let visionInstallPrompt = null;
+
+function addInstallButton() {
+  const button = document.createElement("button");
+
+  button.id = "installVisionButton";
+  button.className = "secondary-button";
+  button.textContent = "📲 Install App";
+
+  button.onclick = installVisionApp;
+
+  document.querySelector(".topbar").appendChild(button);
+}
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  visionInstallPrompt = event;
+
+  const button = document.getElementById("installVisionButton");
+  if (button) button.style.display = "inline-block";
+});
+
+async function installVisionApp() {
+  if (!visionInstallPrompt) {
+    alert("To install, open the hosted app in Chrome and use the browser menu to choose Add to Home screen.");
+    return;
+  }
+
+  visionInstallPrompt.prompt();
+
+  await visionInstallPrompt.userChoice;
+
+  visionInstallPrompt = null;
+}
+
+window.addEventListener("appinstalled", () => {
+  const button = document.getElementById("installVisionButton");
+  if (button) button.textContent = "✅ App Installed";
+});
+
+/* CONNECT SERVICE WORKER FOR OFFLINE PREPARATION */
+
+async function registerVisionServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+
+  if (location.protocol !== "https:" &&
+      location.hostname !== "localhost") {
+    return;
+  }
+
+  try {
+    await navigator.serviceWorker.register("./sw.js");
+    console.log("Vision Kids offline support registered.");
+  } catch (error) {
+    console.log("Offline support could not be registered.", error);
+  }
+}
+
+/* RESTORE LANGUAGE AND PROFILE */
+
+function initialiseVisionKids() {
+  const selector = document.getElementById("languageSelector");
+
+  if (selector) selector.value = appLanguage;
+
+  setLanguage(appLanguage);
+
+  restoreLearnerProfile();
+  updateHome();
+  updateProgress();
+  renderParentDashboard();
+  updateRoutineClock();
+
+  addConnectionStatus();
+  addInstallButton();
+
+  registerVisionServiceWorker();
+
+  console.log("Vision Kids Learning is ready.");
+}
+
+/* START APPLICATION */
+
+initialiseVisionKids();
+
+</script>
+
+</body>
+</html>
