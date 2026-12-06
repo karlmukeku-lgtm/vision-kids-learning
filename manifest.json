@@ -1,0 +1,21 @@
+
+{
+  "name": "Vision Kids Learning",
+  "short_name": "Vision Kids",
+  "description": "Interactive PP1 and PP2 learning app with lessons, games and activities.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff8e7",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
+
